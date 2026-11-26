@@ -148,6 +148,26 @@ void main() {
     );
   }
 
+  testWidgets('Nile route shows the third station above the tablet taskbar', (
+    tester,
+  ) async {
+    viewport(tester, const Size(1280, 800));
+    tester.view.padding = const FakeViewPadding(top: 24, bottom: 60);
+    tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 60);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    final services = await createServices(tester);
+    await open(tester, services, '/countries/egypt/journeys/nile');
+    final lastStop = find.widgetWithText(InkWell, '找到三角洲').first;
+    final start = find.widgetWithText(FilledButton, '从第一站开始');
+    expect(lastStop.hitTestable(), findsOneWidget);
+    expect(
+      tester.getRect(lastStop).bottom,
+      lessThan(tester.getRect(start).top),
+    );
+    expect(tester.getRect(start).bottom, lessThanOrEqualTo(740));
+  });
+
   testWidgets(
     'Nile journey leads to an inline answer, evidence and the delta',
     (tester) async {
@@ -360,7 +380,7 @@ void main() {
     );
     await open(tester, services, '/atlas?country=${unpublished.id}');
     expect(find.byType(AtlasMap), findsOneWidget);
-    final upcoming = find.widgetWithText(FilledButton, '即将上线');
+    final upcoming = find.widgetWithText(FilledButton, '深度内容即将上线');
     expect(tester.widget<FilledButton>(upcoming).onPressed, isNull);
     await open(tester, services, '/atlas?country=egypt');
     final egypt = tester.widget<CountryLearningMap>(

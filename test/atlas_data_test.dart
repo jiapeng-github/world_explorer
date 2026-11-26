@@ -76,6 +76,18 @@ void main() {
         hits.map((h) => h.kind).toSet(),
         containsAll(['国家', '地点', '文章', '专题']),
       );
+      for (final query in ['Nile', 'NILE  River', 'River Nile']) {
+        expect(
+          content.search(query).map((h) => h.route),
+          hits.map((h) => h.route),
+        );
+      }
+      expect(
+        content.search('Nile', kind: '路线').map((h) => h.route),
+        contains('/countries/egypt/journeys/nile'),
+      );
+      expect(content.search('Nile Delta', kind: '地点').single.id, 'nile-delta');
+      expect(content.search('Abu Simbel', kind: '地点').single.id, 'abu-simbel');
       expect(content.search('not-a-country-zzzz'), isEmpty);
       expect(content.search('Egypt').first.id, 'egypt');
       expect(

@@ -133,7 +133,14 @@ class ContentRepository extends ChangeNotifier {
       countries.where((e) => e.hasArticles).toList();
 
   List<SearchHit> search(String input, {String kind = '全部'}) {
-    final q = input.trim().toLowerCase().replaceAll(' ', '');
+    final keyword = input.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    final q =
+        const {
+          'nile': '尼罗河',
+          'nileriver': '尼罗河',
+          'rivernile': '尼罗河',
+        }[keyword] ??
+        keyword;
     if (q.isEmpty) return [];
     final hits = <SearchHit>[];
     void add(SearchHit h, String extra) {
@@ -190,6 +197,28 @@ class ContentRepository extends ChangeNotifier {
         ),
         '${c.englishName}${c.capital}${c.intro}',
       );
+      for (final journey
+          in (c.editorial['journeys'] as List? ?? const []).whereType<Json>()) {
+        final id = journey['id'];
+        final title = journey['title'];
+        if (id is! String || title is! String) continue;
+        add(
+          SearchHit(
+            id: '${c.id}/$id',
+            kind: '路线',
+            title: title,
+            subtitle: journey['subtitle'] ?? c.name,
+            route: '/countries/${c.id}/journeys/$id',
+            mediaId: journey['mediaId'] ?? c.mediaId,
+            countryId: c.id,
+          ),
+          [
+            journey['englishName'],
+            ...(journey['aliases'] as List? ?? const []),
+            journey['coverTitle'],
+          ].whereType<String>().join(' '),
+        );
+      }
     }
     for (final p in places) {
       add(
@@ -202,7 +231,7 @@ class ContentRepository extends ChangeNotifier {
           mediaId: p.mediaIds.firstOrNull ?? '',
           countryId: p.countryId,
         ),
-        p.description,
+        [p.description, ...p.aliases].join(' '),
       );
     }
     for (final a in articles) {

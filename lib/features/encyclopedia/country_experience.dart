@@ -7,6 +7,7 @@ import '../../app/services.dart';
 import '../../design/atlas_theme.dart';
 import '../../design/components.dart';
 import '../../design/photo_points.dart';
+import '../../design/lesson_panels.dart';
 import '../../domain/atlas_content.dart';
 import '../../map_engine/country_learning_map.dart';
 import '../reader/learning_diagrams.dart';
@@ -1243,7 +1244,7 @@ class CountryJourneyScreen extends StatelessWidget {
           );
           return AtlasPage(
             title: '${c.name} · 探索路线',
-            width: 800,
+            width: LessonPanels.fitsTablet(context) ? 1120 : 800,
             darkBar: true,
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 25),
             bottom: _CountryBottom(
@@ -1265,36 +1266,42 @@ class CountryJourneyScreen extends StatelessWidget {
               children: [
                 _AccentTitle(journey['title']),
                 const SizedBox(height: 13),
-                _EditorialCover(
-                  mediaId: journey['mediaId'],
-                  height: 200,
-                  title: journey['coverTitle'] ?? journey['title'],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  (c.id == 'norway' ||
-                          c.id == 'kenya' ||
-                          c.id == 'deu' ||
-                          c.id == 'fra' ||
-                          c.id == 'aus')
-                      ? '三站 · 阅读顺序，不是交通路线'
-                      : '${articles.length == 3 ? '三' : articles.length}站 · 可自由选择',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AtlasPalette.muted,
+                LessonPanels(
+                  visual: _EditorialCover(
+                    mediaId: journey['mediaId'],
+                    height: LessonPanels.fitsTablet(context) ? 300 : 200,
+                    title: journey['coverTitle'] ?? journey['title'],
+                  ),
+                  choices: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        (c.id == 'norway' ||
+                                c.id == 'kenya' ||
+                                c.id == 'deu' ||
+                                c.id == 'fra' ||
+                                c.id == 'aus')
+                            ? '三站 · 阅读顺序，不是交通路线'
+                            : '${articles.length == 3 ? '三' : articles.length}站 · 可自由选择',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AtlasPalette.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      for (final (i, a) in articles.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _JourneyStop(
+                            index: i + 1,
+                            article: a,
+                            title: i < stops.length ? stops[i] : a.title,
+                            read: journal.progress[a.id]?['completed'] == 1,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                for (final (i, a) in articles.indexed)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _JourneyStop(
-                      index: i + 1,
-                      article: a,
-                      title: i < stops.length ? stops[i] : a.title,
-                      read: journal.progress[a.id]?['completed'] == 1,
-                    ),
-                  ),
               ],
             ),
           );

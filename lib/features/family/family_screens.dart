@@ -52,6 +52,8 @@ class _ReadingSettingsScreenState extends State<ReadingSettingsScreen> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Slider(
+              activeColor: AtlasPalette.navy,
+              inactiveColor: const Color(0xFF798B9E),
               semanticFormatterCallback: (v) => '字号 ${(v * 100).round()}%',
               value: p.textScale,
               min: 1,
@@ -1040,22 +1042,23 @@ class CreditsScreen extends StatelessWidget {
         '地图依数据源呈现地理实体与边界。部分小岛在当前比例尺下不可见，可通过百科搜索名称。',
         style: TextStyle(color: AtlasPalette.muted, fontSize: 14),
       ),
-      (context) => const SizedBox(height: 18),
-      (context) => TextButton(
-        onPressed: () => atlasAction(context, () async {
-          final info = await PackageInfo.fromPlatform();
-          if (!context.mounted) return;
-          showLicensePage(
-            context: context,
-            applicationName: '世界大百科',
-            applicationVersion: '${info.version}+${info.buildNumber}',
-          );
-        }),
-        child: const Text('开源软件许可'),
-      ),
     ];
     return AtlasPage(
       title: '来源与许可',
+      actions: [
+        TextButton(
+          onPressed: () => atlasAction(context, () async {
+            final info = await PackageInfo.fromPlatform();
+            if (!context.mounted) return;
+            showLicensePage(
+              context: context,
+              applicationName: '世界大百科',
+              applicationVersion: '${info.version}+${info.buildNumber}',
+            );
+          }),
+          child: const Text('开源许可与版本'),
+        ),
+      ],
       scroll: false,
       child: ListView.builder(
         key: const ValueKey('credits-list'),

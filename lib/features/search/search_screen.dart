@@ -110,7 +110,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ],
           ] else ...[
             FilterStrip(
-              values: const ['全部', '国家', '地点', '文章', '专题'],
+              values: const ['全部', '国家', '地点', '文章', '专题', '路线'],
               selected: type,
               onSelected: (v) => setState(() => type = v),
             ),

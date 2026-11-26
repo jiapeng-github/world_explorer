@@ -284,6 +284,11 @@ void main() {
   testWidgets(
     'map question requires selection and evidence opens the correct block',
     (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.padding = const FakeViewPadding(top: 24, bottom: 60);
+      tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 60);
+      addTearDown(tester.view.reset);
       final app = await services(tester);
       final exercise = app.content.exercise('china-location')!;
       await tester.pumpWidget(
@@ -298,7 +303,19 @@ void main() {
         (o) => o['id'] == exercise.answerId,
       );
       final tile = find.widgetWithText(RadioListTile<String>, answer['text']);
-      await tester.ensureVisible(tile);
+      final submit = find.widgetWithText(FilledButton, '看看我的想法');
+      for (final option in exercise.options) {
+        final choice = find.widgetWithText(
+          RadioListTile<String>,
+          option['text'],
+        );
+        expect(choice.hitTestable(), findsOneWidget);
+        expect(
+          tester.getRect(choice).bottom,
+          lessThan(tester.getRect(submit).top),
+        );
+      }
+      expect(tester.getRect(submit).bottom, lessThanOrEqualTo(740));
       await tester.tap(tile);
       await tester.pumpAndSettle();
       await tester.tap(find.text('看看我的想法'));

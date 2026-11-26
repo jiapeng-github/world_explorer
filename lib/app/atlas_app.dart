@@ -342,6 +342,15 @@ class _WorldAtlasAppState extends State<WorldAtlasApp>
       locale: const Locale('zh', 'CN'),
       supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => ColoredBox(
+        color: Colors.white,
+        child: SafeArea(
+          top: false,
+          left: false,
+          right: false,
+          child: child!,
+        ),
+      ),
       routerConfig: router,
     ),
   );

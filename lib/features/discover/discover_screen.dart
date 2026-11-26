@@ -249,6 +249,8 @@ class ContinueReading extends StatelessWidget {
           .where(
             (p) =>
                 p['completed'] != 1 &&
+                (p['fraction'] as num) > 0 &&
+                (p['fraction'] as num) < 1 &&
                 context.atlas.content.article(p['article_id']) != null,
           )
           .firstOrNull;
@@ -301,7 +303,7 @@ class ContinueReading extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '已读 ${((progress['fraction'] as num).clamp(0, 1) * 100).round()}%',
+                        '已读 ${((progress['fraction'] as num) * 100).round().clamp(1, 99)}%',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AtlasPalette.muted,
@@ -403,6 +405,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 650;
     const interests = [
       ('动物', 'elephant'),
       ('山川', 'mount-fuji'),
@@ -447,8 +450,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: interests.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: wide ? 3 : 2,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
                   childAspectRatio: 1.03,

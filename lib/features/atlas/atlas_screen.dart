@@ -391,7 +391,7 @@ class _AtlasScreenState extends State<AtlasScreen> {
                 ? '探索南极洲'
                 : c.hasArticles
                 ? (p != null ? '查看地标详情' : '探索${c.name}')
-                : '即将上线',
+                : '深度内容即将上线',
             arrow: c.hasArticles || c.id == 'ata',
             onPressed: c.id == 'ata'
                 ? () => context.push('/regions/antarctica')

@@ -231,11 +231,6 @@ class AntarcticaScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              photoGrid(c, [
-                ('冰从哪里来？', 'antarctica-m21', '$antBase/sections/ice'),
-                ('谁住在冰海边？', 'antarctica-m04', '$antBase/sections/ocean'),
-              ], overlay: true),
-              const SizedBox(height: 16),
               action(
                 c,
                 pending.isEmpty ? '开始探索' : '继续阅读：${pending.first.title}',
@@ -243,6 +238,12 @@ class AntarcticaScreen extends StatelessWidget {
                     ? '$antBase/contents'
                     : '/articles/${pending.first.id}',
               ),
+              const SizedBox(height: 16),
+              photoGrid(c, [
+                ('冰从哪里来？', 'antarctica-m21', '$antBase/sections/ice'),
+                ('谁住在冰海边？', 'antarctica-m04', '$antBase/sections/ocean'),
+              ], overlay: true),
+              const SizedBox(height: 16),
               Center(
                 child: TextButton.icon(
                   onPressed: () => c.push('$antBase/map'),

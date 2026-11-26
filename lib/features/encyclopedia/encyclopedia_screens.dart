@@ -46,7 +46,7 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen> {
                         ),
                         IconButton(
                           onPressed: () => context.push('/search'),
-                          tooltip: '搜索国家、地点或问题',
+                          tooltip: '搜索更多国家的基础资料、地点或问题',
                           icon: const Icon(Icons.search_rounded, size: 30),
                         ),
                       ],
@@ -114,7 +114,7 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen> {
                 hasScrollBody: false,
                 child: AtlasEmpty(
                   title: '这里的国家内容即将上线',
-                  message: '先看看其他大洲，新的国家会陆续加入。',
+                  message: '可以搜索国家名称查看基础资料，也可以看看其他大洲。',
                   action: '查看全部国家',
                   onAction: () => setState(() => continent = '全部'),
                 ),

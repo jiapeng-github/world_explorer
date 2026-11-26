@@ -93,6 +93,29 @@ void main() {
     });
   }
 
+  testWidgets('tablet routes respect the reported bottom inset exactly once', (
+    t,
+  ) async {
+    final s = await setup(t);
+    addTearDown(t.view.resetPadding);
+    addTearDown(t.view.resetViewPadding);
+    for (final inset in [60.0, 0.0]) {
+      t.view.padding = FakeViewPadding(top: 24, bottom: inset);
+      t.view.viewPadding = FakeViewPadding(top: 24, bottom: inset);
+      await open(t, s, '/welcome');
+      expect(find.text('开始探索世界').hitTestable(), findsOneWidget);
+      expect(t.getRect(find.byType(ListView)).bottom, 800 - inset);
+      await open(t, s, '/regions/antarctica');
+      expect(find.text('开始探索').hitTestable(), findsOneWidget);
+    }
+
+    t.view.physicalSize = const Size(800, 1280);
+    t.view.padding = const FakeViewPadding(top: 24, bottom: 60);
+    t.view.viewPadding = const FakeViewPadding(top: 24, bottom: 60);
+    await open(t, s, '/atlas');
+    expect(t.getRect(find.byType(DraggableScrollableSheet)).bottom, 1220);
+  });
+
   test('map labels avoid nearby markers and already placed country labels', () {
     final occupied = <Rect>[
       const Rect.fromLTWH(100, 100, 16, 16),
@@ -126,13 +149,9 @@ void main() {
       final s = await setup(t);
       await open(t, s, '/credits');
       expect(find.byType(SelectableText).evaluate().length, lessThan(20));
-      await t.scrollUntilVisible(
-        find.text('开源软件许可'),
-        650,
-        scrollable: find.byType(Scrollable).first,
-        maxScrolls: 200,
-      );
-      await t.tap(find.text('开源软件许可'));
+      final licenseButton = find.text('开源许可与版本').hitTestable();
+      expect(licenseButton, findsOneWidget);
+      await t.tap(licenseButton);
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
@@ -259,6 +278,13 @@ void main() {
     final semantics = t.ensureSemantics();
     await open(t, s, '/settings/reading');
     final sliders = find.byType(Slider);
+    final fontSlider = t.widget<Slider>(sliders.first);
+    final surface = Theme.of(t.element(sliders.first)).scaffoldBackgroundColor;
+    final trackLuminance = fontSlider.inactiveColor!.computeLuminance();
+    expect(
+      (surface.computeLuminance() + .05) / (trackLuminance + .05),
+      greaterThanOrEqualTo(3),
+    );
     expect(t.getSemantics(sliders.at(0)).toStringDeep(), contains('字号 100%'));
     expect(t.getSemantics(sliders.at(1)).toStringDeep(), contains('语速 标准'));
     final fast = find.widgetWithText(TextButton, '较快');
@@ -279,10 +305,26 @@ void main() {
       await t.runAsync(
         () => s.journal.recordReading(a.id, a.blocks.first.id, .35),
       );
+      await t.runAsync(() async {
+        for (final (article, fraction, done) in [
+          (s.content.article('egypt-nature')!, 0.0, false),
+          (s.content.article('china-history')!, 1.0, false),
+          (s.content.article('china-geography')!, .7, true),
+        ]) {
+          await s.journal.recordReading(
+            article.id,
+            article.blocks.first.id,
+            fraction,
+            completed: done,
+          );
+        }
+      });
       final semantics = t.ensureSemantics();
       await open(t, s, '/discover');
       expect(find.text('已读 35%'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^35[,，]')), findsNothing);
+      await open(t, s, '/me');
+      expect(find.text('已读 35%'), findsOneWidget);
       semantics.dispose();
     },
   );
