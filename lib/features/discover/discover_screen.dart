@@ -277,7 +277,7 @@ class ContinueReading extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      progress == null ? '从一个问题开始' : '继续阅读',
+                      progress == null ? '推荐阅读' : '继续阅读',
                       style: const TextStyle(
                         fontSize: 13,
                         color: AtlasPalette.muted,

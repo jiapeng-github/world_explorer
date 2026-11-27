@@ -1,7 +1,7 @@
 name: world_explorer
 description: 世界大百科 — 写给好奇孩子的现代地理图鉴
 publish_to: none
-version: 0.8.0+8
+version: 0.8.1+9
 
 environment:
   sdk: ^3.13.5

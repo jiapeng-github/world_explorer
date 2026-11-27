@@ -29,8 +29,8 @@ void main() {
     PackageInfo.setMockInitialValues(
       appName: '世界大百科',
       packageName: 'com.example.world_explorer',
-      version: '0.8.0',
-      buildNumber: '8',
+      version: '0.8.1',
+      buildNumber: '9',
       buildSignature: '',
     );
   });
@@ -156,7 +156,7 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await t.pumpAndSettle();
-      expect(find.text('0.8.0+8'), findsOneWidget);
+      expect(find.text('0.8.1+9'), findsOneWidget);
     },
   );
   testWidgets(

@@ -148,6 +148,56 @@ void main() {
     );
   }
 
+  testWidgets('Egypt overview directory scrolls between the fixed bars', (
+    tester,
+  ) async {
+    viewport(tester, const Size(1280, 800));
+    tester.view.padding = const FakeViewPadding(top: 24, bottom: 60);
+    tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 60);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    final services = await createServices(tester);
+    await open(tester, services, '/countries/egypt');
+
+    for (final size in [const Size(1280, 800), const Size(800, 1280)]) {
+      tester.view.physicalSize = size;
+      await settle(tester);
+      final toolbar = find.byType(AppBar);
+      final viewport = find.byType(CustomScrollView).first;
+      final food = find.widgetWithText(OutlinedButton, '饮食与物产');
+      final arts = find.widgetWithText(OutlinedButton, '艺术与节日');
+      final toolbarBounds = tester.getRect(toolbar);
+
+      await tester.ensureVisible(food);
+      await settle(tester);
+      expect(tester.getRect(viewport).top, toolbarBounds.bottom);
+      expect(tester.getRect(viewport).bottom, lessThan(size.height - 60));
+      for (final section in [food, arts]) {
+        expect(section.hitTestable(), findsOneWidget);
+        expect(
+          tester.getRect(section).top,
+          greaterThanOrEqualTo(toolbarBounds.bottom),
+        );
+      }
+
+      // Push both section buttons past the upper viewport edge. The toolbar
+      // remains separate and the out-of-view cards no longer receive taps.
+      await tester.drag(viewport, const Offset(0, -560));
+      await settle(tester);
+      expect(tester.getRect(toolbar), toolbarBounds);
+      expect(find.byTooltip('返回').hitTestable(), findsOneWidget);
+      expect(food.hitTestable(), findsNothing);
+      expect(arts.hitTestable(), findsNothing);
+    }
+
+    final food = find.widgetWithText(OutlinedButton, '饮食与物产');
+    await tester.ensureVisible(food);
+    await settle(tester);
+    await tester.tap(food);
+    await settle(tester);
+    expect(find.text('埃及 · 饮食与物产'), findsOneWidget);
+  });
+
   testWidgets('Nile route shows the third station above the tablet taskbar', (
     tester,
   ) async {

@@ -1,6 +1,6 @@
 # 世界大百科
 
-面向约 8 岁孩子的中文地理百科，使用 Flutter 开发。当前开发版本为 `0.8.0+8`，按已确认的“现代地理图鉴”原图实现浅色、深海蓝、橙色和大幅实景界面。
+面向约 8 岁孩子的中文地理百科，使用 Flutter 开发。当前开发版本为 `0.8.1+9`，按已确认的“现代地理图鉴”原图实现浅色、深海蓝、橙色和大幅实景界面。
 
 设计依据：[开发文档](docs/redesign/DEVELOPMENT.md)、[28 个页面规格](docs/redesign/SCREENS.md)、[原图总览](docs/redesign/index.html)。[运行截图](docs/redesign/implemented/index.html)与[实现记录](docs/redesign/IMPLEMENTATION.md)用于复核当前开发结果。规格中的 20 个深度国家、160 篇文章等是首发目标，不代表现有数量。
 
@@ -48,6 +48,21 @@ flutter build apk --debug --target-platform android-arm64
 ```
 
 产物在 `build/web/` 和 `build/app/outputs/flutter-apk/`。当前验收结果见 [审核修复记录](docs/review/REVIEW_RESOLUTION.md)。Apple 平台的构建与签名需单独验证。
+
+Android 平板回归优先使用真机，或启用了硬件虚拟化且图形驱动稳定的模拟器。若使用 QEMU 软件虚拟化（TCG）的模拟器在首帧出现 RenderThread `SIGILL`，可以仅在本次调试启动时切换到 Skia。用 `adb devices` 确认设备编号，再将命令中的示例编号换成实际值。
+
+```bash
+flutter run -d emulator-5554 --no-enable-impeller
+```
+
+复测已安装的调试 APK 时，可以直接用 ADB 冷启动应用。
+
+```bash
+adb -s emulator-5554 shell am force-stop com.example.world_explorer
+adb -s emulator-5554 shell am start -W -n com.example.world_explorer/.MainActivity --ez enable-impeller false
+```
+
+若仍反复出现 System UI 或 Process system 无响应，请记录环境和未能覆盖的用例，换设备补测内页。复测中的宿主渲染线程退出和系统进程无响应应与应用进程异常分别记录。
 
 本地预览与截图：
 

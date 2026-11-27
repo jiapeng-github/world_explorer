@@ -111,6 +111,28 @@ class _CountryExperienceScreenState extends State<CountryExperienceScreen> {
             : content.article(progress.first.key);
         return Scaffold(
           backgroundColor: Colors.white,
+          appBar: AppBar(
+            backgroundColor: AtlasPalette.navy,
+            foregroundColor: Colors.white,
+            toolbarHeight: kToolbarHeight,
+            title: Text(c.name),
+            titleTextStyle: Theme.of(context).appBarTheme.titleTextStyle
+                ?.copyWith(color: Colors.white),
+            leading: IconButton(
+              color: Colors.white,
+              tooltip: '返回',
+              onPressed: () => backOrHome(context, '/encyclopedia'),
+              icon: const Icon(Icons.arrow_back_ios_new),
+            ),
+            actions: [
+              SavedButton(
+                kind: 'country',
+                id: c.id,
+                title: c.name,
+                light: true,
+              ),
+            ],
+          ),
           bottomNavigationBar: _CountryBottom(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -140,104 +162,8 @@ class _CountryExperienceScreenState extends State<CountryExperienceScreen> {
           body: CustomScrollView(
             key: PageStorageKey('country-${c.id}'),
             slivers: [
-              SliverAppBar(
-                pinned: true,
-                expandedHeight: MediaQuery.sizeOf(context).width >= 700
-                    ? 220
-                    : atlasEdition
-                    ? 254
-                    : 286,
-                backgroundColor: AtlasPalette.navy,
-                foregroundColor: Colors.white,
-                leading: IconButton(
-                  tooltip: '返回',
-                  onPressed: () => backOrHome(context, '/encyclopedia'),
-                  icon: const Icon(Icons.arrow_back_ios_new),
-                ),
-                actions: [
-                  SavedButton(
-                    kind: 'country',
-                    id: c.id,
-                    title: c.name,
-                    light: true,
-                  ),
-                ],
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      MediaPhoto(
-                        c.mediaId,
-                        width: double.infinity,
-                        height: double.infinity,
-                      ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Color(0x30061B30),
-                              Color(0x10061B30),
-                              Color(0xD9061B30),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 24,
-                        right: 24,
-                        bottom: atlasEdition ? 33 : 24,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              c.name,
-                              style: const TextStyle(
-                                fontSize: 46,
-                                height: 1.15,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              c.englishName.toUpperCase(),
-                              style: const TextStyle(
-                                fontSize: 18,
-                                letterSpacing: 2,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              c.editorial['subtitle'] ?? '从高山到大海，发现${c.name}',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (atlasEdition)
-                        const Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          height: 18,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(22),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+              SliverToBoxAdapter(
+                child: _CountryHero(country: c, atlasEdition: atlasEdition),
               ),
               SliverToBoxAdapter(
                 child: Center(
@@ -449,6 +375,99 @@ class _CountryExperienceScreenState extends State<CountryExperienceScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _CountryHero extends StatelessWidget {
+  const _CountryHero({required this.country, required this.atlasEdition});
+
+  final AtlasCountry country;
+  final bool atlasEdition;
+
+  @override
+  Widget build(BuildContext context) {
+    // The toolbar sits outside the viewport so the banner can scroll away
+    // without letting the country directory pass underneath the toolbar.
+    final fullHeight = MediaQuery.sizeOf(context).width >= 700
+        ? 220.0
+        : atlasEdition
+        ? 254.0
+        : 286.0;
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: fullHeight - kToolbarHeight),
+      child: Stack(
+        alignment: Alignment.bottomLeft,
+        children: [
+          Positioned.fill(
+            child: MediaPhoto(
+              country.mediaId,
+              width: double.infinity,
+              height: double.infinity,
+            ),
+          ),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x30061B30),
+                    Color(0x10061B30),
+                    Color(0xD9061B30),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(24, 24, 24, atlasEdition ? 33 : 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  country.name,
+                  style: const TextStyle(
+                    fontSize: 46,
+                    height: 1.15,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  country.englishName.toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    letterSpacing: 2,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  country.editorial['subtitle'] ?? '从高山到大海，发现${country.name}',
+                  style: const TextStyle(fontSize: 18, color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+          if (atlasEdition)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 18,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
