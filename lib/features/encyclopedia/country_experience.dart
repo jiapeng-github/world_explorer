@@ -109,6 +109,21 @@ class _CountryExperienceScreenState extends State<CountryExperienceScreen> {
         final resume = progress.isEmpty
             ? null
             : content.article(progress.first.key);
+        final contentsAction = TextButton(
+          onPressed: () => context.push('/countries/${c.id}/contents'),
+          child: const Text('浏览全部主题'),
+        );
+        final startAction = PrimaryAction(
+          resume == null
+              ? (c.editorial['startLabel'] as String? ?? '从山河开始')
+              : '继续阅读：${resume.title}',
+          orange: true,
+          onPressed: () => context.push(
+            resume == null
+                ? '/countries/${c.id}/journeys/${c.editorial['startJourneyId'] ?? journeys.firstOrNull?['id'] ?? 'mountains'}'
+                : '/articles/${resume.id}',
+          ),
+        );
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: AppBar(
@@ -133,30 +148,37 @@ class _CountryExperienceScreenState extends State<CountryExperienceScreen> {
               ),
             ],
           ),
-          bottomNavigationBar: _CountryBottom(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () =>
-                        context.push('/countries/${c.id}/contents'),
-                    child: const Text('浏览全部主题'),
-                  ),
-                ),
-                PrimaryAction(
-                  resume == null
-                      ? (c.editorial['startLabel'] as String? ?? '从山河开始')
-                      : '继续阅读：${resume.title}',
-                  orange: true,
-                  onPressed: () => context.push(
-                    resume == null
-                        ? '/countries/${c.id}/journeys/${c.editorial['startJourneyId'] ?? journeys.firstOrNull?['id'] ?? 'mountains'}'
-                        : '/articles/${resume.id}',
-                  ),
-                ),
-              ],
+          bottomNavigationBar: DecoratedBox(
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: AtlasPalette.line)),
+            ),
+            child: _CountryBottom(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final inline =
+                      constraints.maxWidth >= 560 &&
+                      MediaQuery.textScalerOf(context).scale(16) <= 20;
+                  if (inline) {
+                    return Row(
+                      children: [
+                        Expanded(child: startAction),
+                        const SizedBox(width: 16),
+                        contentsAction,
+                      ],
+                    );
+                  }
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: contentsAction,
+                      ),
+                      startAction,
+                    ],
+                  );
+                },
+              ),
             ),
           ),
           body: CustomScrollView(
@@ -1856,9 +1878,43 @@ class _CountryTaskDirectoryState extends State<_CountryTaskDirectory> {
               )
               .whereType<AtlasArticle>()
         : const <AtlasArticle>[];
+    final tablet = LessonPanels.fitsTablet(context);
+    final cover = MediaPhoto(
+      widget.config['mediaId'],
+      height: tablet ? 134 : 143,
+      width: double.infinity,
+      radius: 15,
+    );
+    final categories = LayoutBuilder(
+      builder: (context, constraints) {
+        final single = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+        return Wrap(
+          spacing: 7,
+          runSpacing: 8,
+          children: [
+            for (final item in images.where((item) => item['id'] != 'open'))
+              SizedBox(
+                width: single
+                    ? constraints.maxWidth
+                    : (constraints.maxWidth - 14) / 3,
+                child: _TaskCategory(
+                  title: item['title'],
+                  mediaId: item['mediaId'],
+                  active: category == item['id'],
+                  count: exercises.where((e) => e.type == item['id']).length,
+                  icon: groups[item['id']]?.$2 ?? Icons.search,
+                  onTap: () => setState(
+                    () => category = category == item['id'] ? '' : item['id'],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
     return AtlasPage(
       title: '${country.name} · 探索任务',
-      width: 850,
+      width: tablet ? 1080 : 850,
       darkBar: true,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
       bottom: _CountryBottom(
@@ -1871,13 +1927,7 @@ class _CountryTaskDirectoryState extends State<_CountryTaskDirectory> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          MediaPhoto(
-            widget.config['mediaId'],
-            height: 143,
-            width: double.infinity,
-            radius: 15,
-          ),
-          const SizedBox(height: 12),
+          if (!tablet) ...[cover, const SizedBox(height: 12)],
           Text(
             '像小小地理学家一样观察',
             style: Theme.of(context).textTheme.headlineMedium,
@@ -1885,39 +1935,10 @@ class _CountryTaskDirectoryState extends State<_CountryTaskDirectory> {
           const SizedBox(height: 8),
           const _OrangeRule(),
           const SizedBox(height: 14),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final single = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-              return Wrap(
-                spacing: 7,
-                runSpacing: 8,
-                children: [
-                  for (final item in images.where(
-                    (item) => item['id'] != 'open',
-                  ))
-                    SizedBox(
-                      width: single
-                          ? constraints.maxWidth
-                          : (constraints.maxWidth - 14) / 3,
-                      child: _TaskCategory(
-                        title: item['title'],
-                        mediaId: item['mediaId'],
-                        active: category == item['id'],
-                        count: exercises
-                            .where((e) => e.type == item['id'])
-                            .length,
-                        icon: groups[item['id']]?.$2 ?? Icons.search,
-                        onTap: () => setState(
-                          () => category = category == item['id']
-                              ? ''
-                              : item['id'],
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
+          if (tablet)
+            LessonPanels(visual: cover, choices: categories)
+          else
+            categories,
           EditorialHeading(
             category.isEmpty
                 ? '先试试这几个任务'

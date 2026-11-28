@@ -151,27 +151,50 @@ void main() {
   testWidgets('Egypt overview directory scrolls between the fixed bars', (
     tester,
   ) async {
-    viewport(tester, const Size(1280, 800));
+    viewport(tester, const Size(800, 1280));
     tester.view.padding = const FakeViewPadding(top: 24, bottom: 60);
     tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 60);
     addTearDown(tester.view.resetPadding);
     addTearDown(tester.view.resetViewPadding);
     final services = await createServices(tester);
+    final article = services.content.article('egypt-geography')!;
+    await tester.runAsync(
+      () => services.journal.recordReading(
+        article.id,
+        article.blocks.first.id,
+        .25,
+      ),
+    );
     await open(tester, services, '/countries/egypt');
+    final contents = find.widgetWithText(TextButton, '浏览全部主题');
+    final resume = find.widgetWithText(FilledButton, '继续阅读：${article.title}');
+    expect(
+      tester.getCenter(contents).dy,
+      closeTo(tester.getCenter(resume).dy, 1),
+    );
+    final body = find.byType(CustomScrollView).first;
+    for (final label in ['人们与语言', '日常生活']) {
+      final section = find.widgetWithText(OutlinedButton, label);
+      expect(section.hitTestable(), findsOneWidget);
+      expect(
+        tester.getBottomLeft(section).dy,
+        lessThanOrEqualTo(tester.getBottomLeft(body).dy),
+      );
+    }
 
-    for (final size in [const Size(1280, 800), const Size(800, 1280)]) {
+    for (final size in [const Size(800, 1280), const Size(1280, 800)]) {
       tester.view.physicalSize = size;
       await settle(tester);
       final toolbar = find.byType(AppBar);
-      final viewport = find.byType(CustomScrollView).first;
       final food = find.widgetWithText(OutlinedButton, '饮食与物产');
       final arts = find.widgetWithText(OutlinedButton, '艺术与节日');
       final toolbarBounds = tester.getRect(toolbar);
 
       await tester.ensureVisible(food);
       await settle(tester);
-      expect(tester.getRect(viewport).top, toolbarBounds.bottom);
-      expect(tester.getRect(viewport).bottom, lessThan(size.height - 60));
+      expect(tester.getRect(body).top, toolbarBounds.bottom);
+      expect(tester.getRect(body).bottom, lessThan(tester.getRect(resume).top));
+      expect(tester.getRect(resume).bottom, lessThan(size.height - 60));
       for (final section in [food, arts]) {
         expect(section.hitTestable(), findsOneWidget);
         expect(
@@ -182,7 +205,7 @@ void main() {
 
       // Push both section buttons past the upper viewport edge. The toolbar
       // remains separate and the out-of-view cards no longer receive taps.
-      await tester.drag(viewport, const Offset(0, -560));
+      await tester.drag(body, const Offset(0, -560));
       await settle(tester);
       expect(tester.getRect(toolbar), toolbarBounds);
       expect(find.byTooltip('返回').hitTestable(), findsOneWidget);
